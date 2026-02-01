@@ -1,0 +1,25 @@
+{
+  "carModelKey": "mazda2_diesel_2017",
+  "displayName": "Mazda 2 ดีเซล 2017",
+  "templates": [
+    { "title": "น้ำมันเครื่อง + ไส้กรอง", "category": "fluids", "intervalKm": 7500, "intervalDays": 180 },
+    { "title": "กรองอากาศเครื่องยนต์", "category": "filters", "intervalKm": 15000, "intervalDays": 365 },
+    { "title": "กรองแอร์", "category": "filters", "intervalKm": 10000, "intervalDays": 180 },
+    { "title": "กรองดีเซล (กรองน้ำมันเชื้อเพลิง)", "category": "diesel", "intervalKm": 20000, "intervalDays": 365 },
+    { "title": "น้ำมันเกียร์ (AT)", "category": "fluids", "intervalKm": 40000, "intervalDays": 730 },
+    { "title": "น้ำมันเบรก", "category": "fluids", "intervalKm": null, "intervalDays": 730 },
+    { "title": "น้ำยาหล่อเย็น", "category": "fluids", "intervalKm": 40000, "intervalDays": 730 },
+
+    { "title": "ตรวจ/ทำความสะอาด EGR (เตือนเช็ค)", "category": "diesel", "intervalKm": 30000, "intervalDays": 540 },
+    { "title": "ตรวจสภาพ DPF/ค่า Regen (เตือนเช็ค)", "category": "diesel", "intervalKm": 10000, "intervalDays": 180 },
+    { "title": "เช็คระบบน้ำ: รั่ว/ท่อยาง/ปั๊มน้ำ/วาล์วน้ำ (เตือนเช็ค)", "category": "safety", "intervalKm": 10000, "intervalDays": 180 },
+
+    { "title": "ผ้าเบรกหน้า (เตือนเช็ค)", "category": "safety", "intervalKm": 20000, "intervalDays": null },
+    { "title": "ผ้าเบรกหลัง (เตือนเช็ค)", "category": "safety", "intervalKm": 30000, "intervalDays": null },
+    { "title": "จานเบรก (เตือนเช็ค)", "category": "safety", "intervalKm": 40000, "intervalDays": null },
+    { "title": "สลับยาง + ถ่วงล้อ", "category": "tires", "intervalKm": 10000, "intervalDays": 180 },
+    { "title": "ตั้งศูนย์ล้อ", "category": "tires", "intervalKm": 20000, "intervalDays": 365 },
+    { "title": "เช็คโช้ค/บูช/ลูกหมาก (เตือนเช็ค)", "category": "safety", "intervalKm": 20000, "intervalDays": 365 },
+    { "title": "แบตเตอรี่ (เตือนเช็ค)", "category": "electrical", "intervalKm": null, "intervalDays": 365 }
+  ]
+}

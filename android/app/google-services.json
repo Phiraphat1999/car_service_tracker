@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "585624191052",
+    "project_id": "car-service-th",
+    "storage_bucket": "car-service-th.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:585624191052:android:32aea5e0206a19cd88f4e9",
+        "android_client_info": {
+          "package_name": "com.example.car_service_tracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "585624191052-rkhkjrthmvlf22bmiaire636lkgrn0eg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.car_service_tracker",
+            "certificate_hash": "dc5a3d295bbb791fe32ad18469c3f1cc746a13f5"
+          }
+        },
+        {
+          "client_id": "585624191052-076b6eetudr873nqpf50vouvo2ju1env.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnujojBSYizd_A50ayLfzAFC0zWaX5BIU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "585624191052-076b6eetudr873nqpf50vouvo2ju1env.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "585624191052-tjmplht874vi46hjdb3phhu0i317itk1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.carServiceTracker"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
