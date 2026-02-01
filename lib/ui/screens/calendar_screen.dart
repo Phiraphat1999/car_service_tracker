@@ -11,6 +11,67 @@ import '../../state/service_provider.dart';
 
 enum StatusFilter { all, ok, soon, overdue }
 
+enum DaySeverity { none, ok, soon, overdue }
+
+enum DayQuickFilter { all, overdue, soon, ok }
+
+DaySeverity _daySeverity(List<dynamic> events) {
+  bool hasSoon = false;
+
+  for (final e in events) {
+    final s = (e.status ?? '').toString().toLowerCase().trim();
+
+    final isOverdue =
+        s == 'overdue' || s.contains('overdue') || s == 'over' || s == 'late' || s == '2';
+    final isSoon = s == 'soon' || s.contains('soon') || s == 'near' || s == '1';
+
+    if (isOverdue) return DaySeverity.overdue;
+    if (isSoon) hasSoon = true;
+  }
+
+  if (events.isEmpty) return DaySeverity.none;
+  return hasSoon ? DaySeverity.soon : DaySeverity.ok;
+}
+
+Color _severityColor(DaySeverity sev) {
+  switch (sev) {
+    case DaySeverity.overdue:
+      return Colors.redAccent;
+    case DaySeverity.soon:
+      return Colors.orange;
+    case DaySeverity.ok:
+      return Colors.green;
+    case DaySeverity.none:
+      return Colors.grey;
+  }
+}
+
+String _severityText(DaySeverity sev) {
+  switch (sev) {
+    case DaySeverity.overdue:
+      return 'มีรายการ “เกินกำหนด”';
+    case DaySeverity.soon:
+      return 'มีรายการ “ใกล้ถึงกำหนด”';
+    case DaySeverity.ok:
+      return 'รายการในวันนี้ “ปกติ”';
+    case DaySeverity.none:
+      return 'วันนี้ไม่มีรายการ';
+  }
+}
+
+String _severityEmoji(DaySeverity sev) {
+  switch (sev) {
+    case DaySeverity.overdue:
+      return '🟥';
+    case DaySeverity.soon:
+      return '🟧';
+    case DaySeverity.ok:
+      return '🟩';
+    case DaySeverity.none:
+      return '⬜️';
+  }
+}
+
 class CalendarScreen extends StatefulWidget {
   final DateTime? initialDay;
 
@@ -26,6 +87,7 @@ class CalendarScreen extends StatefulWidget {
 class _CalendarScreenState extends State<CalendarScreen> {
   late DateTime _focused;
   late DateTime _selected;
+  DayQuickFilter _quickFilter = DayQuickFilter.all;
 
   @override
   void initState() {
@@ -151,6 +213,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return list.where(_matchFilters).toList();
   }
 
+  List<dynamic> _applyQuickFilter(List<dynamic> events) {
+    if (_quickFilter == DayQuickFilter.all) return events;
+
+    return events.where((e) {
+      final s = (e.status ?? '').toString().toLowerCase();
+
+      switch (_quickFilter) {
+        case DayQuickFilter.overdue:
+          return s == 'overdue' || s.contains('overdue') || s == '2';
+        case DayQuickFilter.soon:
+          return s == 'soon' || s.contains('soon') || s == '1';
+        case DayQuickFilter.ok:
+          return s == 'ok' || s.contains('ok') || s == '0';
+        case DayQuickFilter.all:
+          return true;
+      }
+    }).toList();
+  }
+
   Future<void> _exportMonthCSV(
     BuildContext context,
     List<ServiceLog> Function(DateTime day) eventsForDay,
@@ -200,6 +281,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     List<ServiceLog> eventsForDay(DateTime day) =>
         _eventsForDay(eventsMap, day);
+
+    final rawEvents = eventsForDay(_selected);
+    final filteredEvents = _applyQuickFilter(rawEvents);
+    final listForBanner =
+        filteredEvents.isEmpty ? rawEvents : filteredEvents;
+    final sev = _daySeverity(listForBanner);
+    final color = _severityColor(sev);
 
     // Monthly summary (after filters)
     final monthDays = _daysInMonth(_focused);
@@ -374,6 +462,62 @@ class _CalendarScreenState extends State<CalendarScreen> {
               },
             ),
 
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+            child: Card(
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: color.withOpacity(0.6)),
+                ),
+                child: Row(
+                  children: [
+                    Text(_severityEmoji(sev),
+                        style: const TextStyle(fontSize: 18)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _severityText(sev),
+                            style: TextStyle(
+                                fontWeight: FontWeight.w700, color: color),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'ทั้งหมด ${listForBanner.length} รายการ',
+                            style: TextStyle(color: Colors.grey[700]),
+                          ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            children: [
+                              _filterChip('ทั้งหมด', DayQuickFilter.all,
+                                  Colors.blueGrey),
+                              _filterChip('Overdue', DayQuickFilter.overdue,
+                                  Colors.redAccent),
+                              _filterChip(
+                                  'Soon', DayQuickFilter.soon, Colors.orange),
+                              _filterChip('OK', DayQuickFilter.ok, Colors.green),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (filteredEvents.isNotEmpty)
+                      FilledButton.tonal(
+                        onPressed: () =>
+                            _openDayEvents(context, _selected, filteredEvents),
+                        child: Text('ดู ${filteredEvents.length} รายการ'),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
           const SizedBox(height: 6),
 
           // Calendar
@@ -382,17 +526,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
             lastDay: DateTime(2035),
             focusedDay: _focused,
             calendarFormat: CalendarFormat.month,
-            selectedDayPredicate: (d) => _dayKey(d) == _dayKey(_selected),
+            selectedDayPredicate: (day) => isSameDay(_selected, day),
             eventLoader: eventsForDay,
-            onDaySelected: (selected, focused) {
+            onDaySelected: (selectedDay, focusedDay) {
               setState(() {
-                _selected = selected;
-                _focused = focused;
+                _selected = selectedDay;
+                _focused = focusedDay;
+                _quickFilter = DayQuickFilter.all;
               });
-              final list = eventsForDay(selected);
-              _openDayEvents(context, selected, list);
             },
-            onPageChanged: (focused) => setState(() => _focused = focused),
+            onPageChanged: (focusedDay) {
+              _focused = focusedDay;
+            },
             headerStyle: const HeaderStyle(
               formatButtonVisible: false,
               titleCentered: true,
@@ -533,6 +678,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
           });
         },
       ),
+    );
+  }
+
+  Widget _filterChip(String label, DayQuickFilter filter, Color color) {
+    final selected = _quickFilter == filter;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      selectedColor: color.withOpacity(0.18),
+      labelStyle: TextStyle(
+        color: selected ? color : null,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+      ),
+      onSelected: (_) => setState(() => _quickFilter = filter),
     );
   }
 

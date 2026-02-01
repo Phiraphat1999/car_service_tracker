@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../state/service_provider.dart';
+import '../screens/calendar_screen.dart';
 import 'part_form_screen.dart';
 
 class PartDetailScreen extends StatelessWidget {
@@ -125,6 +126,20 @@ class PartDetailScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  TextButton.icon(
+                    icon: const Icon(Icons.calendar_month),
+                    label: const Text('´Ùã¹»¯Ô·Ô¹'),
+                    onPressed: () {
+                      final due = part.nextDueDate;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CalendarScreen(initialDay: due),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
                   _row('Brand', part.brand ?? '—'),
                   _row('Serial', part.serialNumber ?? '—'),
                   _row('Purchased from', part.purchasedFrom ?? '—'),

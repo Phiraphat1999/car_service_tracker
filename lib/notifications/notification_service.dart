@@ -65,9 +65,11 @@ class NotificationService {
         ),
       );
     } else if (type == 'calendar_day') {
+      final dayStr = data['day'] as String?;
+      final day = dayStr == null ? null : DateTime.tryParse(dayStr);
       nav.push(
         MaterialPageRoute(
-          builder: (_) => const CalendarScreen(),
+          builder: (_) => CalendarScreen(initialDay: day),
         ),
       );
     }

@@ -11,6 +11,16 @@ class PartsReminderEngine {
 
   static String _title(String carName) => 'อะไหล่ใกล้ถึงกำหนด • $carName';
 
+  static String _calendarPayload(DateTime d) => jsonEncode({
+        'type': 'calendar_day',
+        'day': DateTime(d.year, d.month, d.day).toIso8601String(),
+      });
+
+  static DateTime _dueDayFor(CarPart p) {
+    final d = p.nextDueDate ?? DateTime.now();
+    return DateTime(d.year, d.month, d.day);
+  }
+
   static Future<void> scheduleDateBased({
     required String carId,
     required String carName,
@@ -24,15 +34,10 @@ class PartsReminderEngine {
       final before = due.subtract(const Duration(days: daysBeforeDateDue));
       final today = DateTime.now();
       final t0 = DateTime(today.year, today.month, today.day);
+      final payload = _calendarPayload(due);
 
       if (before.isAfter(t0) || NotificationLog.sameDay(before, t0)) {
         final id = _stableId(carId, p.id, 'date_before');
-        final payload = jsonEncode({
-          'type': 'part_due',
-          'carId': carId,
-          'partId': p.id,
-          'currentOdo': 0,
-        });
         await NotificationService.instance.scheduleAt9AM(
           id: id,
           date: before,
@@ -45,12 +50,6 @@ class PartsReminderEngine {
       if (daysAfterDateDue == 0) {
         if (due.isAfter(t0) || NotificationLog.sameDay(due, t0)) {
           final id = _stableId(carId, p.id, 'date_due');
-          final payload = jsonEncode({
-            'type': 'part_due',
-            'carId': carId,
-            'partId': p.id,
-            'currentOdo': 0,
-          });
           await NotificationService.instance.scheduleAt9AM(
             id: id,
             date: due,
@@ -77,18 +76,12 @@ class PartsReminderEngine {
       if (nextOdo == null) continue;
 
       final remaining = nextOdo - currentOdo;
+      final payload = _calendarPayload(_dueDayFor(p));
 
       if (remaining <= 0) {
         const kind = 'due_odo_overdue';
         final last = await NotificationLog.getLastFired(carId, p.id, kind);
         if (last != null && NotificationLog.sameDay(last, now)) continue;
-
-        final payload = jsonEncode({
-          'type': 'part_due',
-          'carId': carId,
-          'partId': p.id,
-          'currentOdo': currentOdo,
-        });
 
         await NotificationService.instance.showNow(
           id: _stableId(carId, p.id, kind),
@@ -104,13 +97,6 @@ class PartsReminderEngine {
         const kind = 'due_odo_soon';
         final last = await NotificationLog.getLastFired(carId, p.id, kind);
         if (last != null && NotificationLog.sameDay(last, now)) continue;
-
-        final payload = jsonEncode({
-          'type': 'part_due',
-          'carId': carId,
-          'partId': p.id,
-          'currentOdo': currentOdo,
-        });
 
         await NotificationService.instance.showNow(
           id: _stableId(carId, p.id, kind),
